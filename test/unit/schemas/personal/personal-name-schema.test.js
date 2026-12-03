@@ -185,5 +185,21 @@ describe('personal name schema', () => {
         }))
       })
     })
+
+    describe('because "first", "middle" and "last" are all invalid', () => {
+      beforeEach(() => {
+        payload = {
+          first: '',
+          middle: 'a'.repeat(101),
+          last: ''
+        }
+      })
+
+      test('it returns the errors in page order', () => {
+        const { error } = schema.validate(payload, { abortEarly: false })
+
+        expect(error.details.map((detail) => detail.path[0])).toEqual(['first', 'middle', 'last'])
+      })
+    })
   })
 })

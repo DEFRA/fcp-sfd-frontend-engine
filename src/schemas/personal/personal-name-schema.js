@@ -16,6 +16,14 @@ export const personalNameSchema = Joi.object({
       'any.required': 'Enter first name',
       'string.noControlChars': 'First name must not contain invalid characters'
     }),
+  middle: Joi.string()
+    .trim()
+    .allow('')
+    .max(MIDDLE_NAMES_MAX)
+    .messages({
+      'string.max': `Middle names must be ${MIDDLE_NAMES_MAX} characters or less`,
+      'string.noControlChars': 'Middle names must not contain invalid characters'
+    }),
   last: Joi.string()
     .trim()
     .required()
@@ -25,13 +33,5 @@ export const personalNameSchema = Joi.object({
       'string.max': `Last name must be ${LAST_NAME_MAX} characters or less`,
       'any.required': 'Enter last name',
       'string.noControlChars': 'Last name must not contain invalid characters'
-    }),
-  middle: Joi.string()
-    .trim()
-    .allow('')
-    .max(MIDDLE_NAMES_MAX)
-    .messages({
-      'string.max': `Middle names must be ${MIDDLE_NAMES_MAX} characters or less`,
-      'string.noControlChars': 'Middle names must not contain invalid characters'
     })
 })
