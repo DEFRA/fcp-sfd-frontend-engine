@@ -126,12 +126,14 @@ export const sortErrorsBySectionOrder = (errors, orderedSectionsToFix, SECTION_F
     const fieldsInSection = SECTION_FIELD_ORDER[section] || []
 
     for (const field of fieldsInSection) {
+      // Skip fields already added, in case a field is listed in more than one section
       if (errors[field] && !(field in sortedErrors)) {
         sortedErrors[field] = errors[field]
       }
     }
   }
 
+  // Append any errors not covered by the section ordering so none are dropped from the summary
   for (const [field, error] of Object.entries(errors)) {
     if (error && !(field in sortedErrors)) {
       sortedErrors[field] = error
