@@ -110,24 +110,33 @@ export const formatLongDate = (date) => {
  * This function keeps that logic in one reusable place so it can be used
  * by Business, Personal, or any future Fix List presenter.
  *
- * It returns the errors as an array, already arranged in the correct
- * display order for the UI.
+ * It returns a new errors object keyed by field name, with keys inserted in
+ * the correct display order for the UI. This lets views use it directly for
+ * inline messages (`errors.businessName.text`) and the error summary, which
+ * iterates the object in insertion order. Each error value is kept as-is.
+ *
+ * Any errors for fields not covered by the section ordering are appended
+ * after the ordered ones, in their original order, so none are lost.
  */
 export const sortErrorsBySectionOrder = (errors, orderedSectionsToFix, SECTION_FIELD_ORDER) => {
-  const sortedErrors = []
+  const sortedErrors = {}
 
   for (const section of orderedSectionsToFix) {
     // A section (i.e 'address') can have multiple fields (i.e 'line1', 'line2', 'line3')
     const fieldsInSection = SECTION_FIELD_ORDER[section] || []
 
     for (const field of fieldsInSection) {
-      // If there's an error for this field, add it to the sorted list with the error details
-      if (errors[field]) {
-        sortedErrors.push({
-          field,
-          ...errors[field]
-        })
+      // Skip fields already added, in case a field is listed in more than one section
+      if (errors[field] && !(field in sortedErrors)) {
+        sortedErrors[field] = errors[field]
       }
+    }
+  }
+
+  // Append any errors not covered by the section ordering so none are dropped from the summary
+  for (const [field, error] of Object.entries(errors)) {
+    if (error && !(field in sortedErrors)) {
+      sortedErrors[field] = error
     }
   }
 

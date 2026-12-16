@@ -173,34 +173,59 @@ describe('basePresenter', () => {
       }
     })
 
-    test('it should return errors sorted by section order and field order', () => {
+    test('it should return an object keyed by field, ordered by section order and field order', () => {
       const result = sortErrorsBySectionOrder(errors, orderedSectionsToFix, SECTION_FIELD_ORDER)
 
-      expect(result).toEqual([
-        { field: 'firstName', message: 'Enter first name' },
-        { field: 'lastName', message: 'Enter last name' },
-        { field: 'line1', message: 'Enter address line 1' }
-      ])
+      expect(Object.keys(result)).toEqual(['firstName', 'lastName', 'line1'])
+      expect(result).toEqual({
+        firstName: { message: 'Enter first name' },
+        lastName: { message: 'Enter last name' },
+        line1: { message: 'Enter address line 1' }
+      })
     })
 
-    test('it should ignore fields that are not present in errors', () => {
+    test('it should not add fields that are not present in errors', () => {
       const result = sortErrorsBySectionOrder(errors, orderedSectionsToFix, SECTION_FIELD_ORDER)
 
-      expect(result).not.toContainEqual({ field: 'line2', message: 'Enter address line 2' })
+      expect(result).not.toHaveProperty('line2')
     })
 
-    test('it should return an empty array when no errors are provided', () => {
+    test('it should return an empty object when no errors are provided', () => {
       const result = sortErrorsBySectionOrder({}, orderedSectionsToFix, SECTION_FIELD_ORDER)
 
-      expect(result).toEqual([])
+      expect(result).toEqual({})
     })
 
-    test('it should handle sections that do not exist in SECTION_FIELD_ORDER', () => {
-      orderedSectionsToFix = ['unknownSection']
+    describe('when errors include fields not covered by the section ordering', () => {
+      test('it should append them after the ordered fields in their original order', () => {
+        errors = {
+          postcode: { message: 'Enter postcode' },
+          lastName: { message: 'Enter last name' },
+          email: { message: 'Enter email' },
+          firstName: { message: 'Enter first name' }
+        }
+
+        const result = sortErrorsBySectionOrder(errors, orderedSectionsToFix, SECTION_FIELD_ORDER)
+
+        expect(Object.keys(result)).toEqual(['firstName', 'lastName', 'postcode', 'email'])
+        expect(result.postcode).toEqual({ message: 'Enter postcode' })
+      })
+
+      test('it should keep all errors in their original order when no sections match', () => {
+        orderedSectionsToFix = ['unknownSection']
+
+        const result = sortErrorsBySectionOrder(errors, orderedSectionsToFix, SECTION_FIELD_ORDER)
+
+        expect(Object.keys(result)).toEqual(['lastName', 'line1', 'firstName'])
+      })
+    })
+
+    test('it should only include a field once when it appears in more than one section', () => {
+      SECTION_FIELD_ORDER.address = ['firstName', 'line1']
 
       const result = sortErrorsBySectionOrder(errors, orderedSectionsToFix, SECTION_FIELD_ORDER)
 
-      expect(result).toEqual([])
+      expect(Object.keys(result)).toEqual(['firstName', 'lastName', 'line1'])
     })
   })
 
